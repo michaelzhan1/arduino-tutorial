@@ -1,6 +1,8 @@
 #ifndef KEY_H
 #define KEY_H
 
+#define DEBOUNCE_MS 50
+
 #include <Arduino.h>
 
 const char NO_KEY = '\0';
@@ -16,6 +18,10 @@ class Key {
    private:
     const char kchar;
     KeyState kstate;
+
+    boolean rawPressed;
+    boolean stablePressed;
+    unsigned long lastDebounceTime;
 };
 
 #endif
