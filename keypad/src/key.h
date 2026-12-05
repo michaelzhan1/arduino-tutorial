@@ -3,29 +3,19 @@
 
 #include <Arduino.h>
 
-#define OPEN LOW
-#define CLOSED HIGH
-
-typedef unsigned int uint;
-typedef enum{ IDLE, PRESSED, HOLD, RELEASED } KeyState;
-
 const char NO_KEY = '\0';
+enum KeyState : byte { IDLE, PRESSED, HOLD, RELEASED };
 
 class Key {
-public:
-	// members
-	char kchar;
-	int kcode;
-	KeyState kstate;
-	boolean stateChanged;
+   public:
+    explicit Key(char keyChar);
+    char get_char() const;
+    KeyState get_state() const;
+    void update_state(boolean change);
 
-	// methods
-	Key();
-	Key(char userKeyChar);
-	void key_update(char userKeyChar, KeyState userState, boolean userStatus);
-
-private:
-
+   private:
+    const char kchar;
+    KeyState kstate;
 };
 
 #endif

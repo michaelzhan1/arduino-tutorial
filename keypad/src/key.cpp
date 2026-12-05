@@ -1,22 +1,19 @@
 #include "key.h"
 
-// default constructor
-Key::Key() {
-    kchar = NO_KEY;
-    kstate = IDLE;
-    stateChanged = false;
-}
+Key::Key(char keyChar) : kchar(keyChar), kstate(IDLE) {}
 
-// constructor
-Key::Key(char userKeyChar) {
-    kchar = userKeyChar;
-    kcode = -1;
-    kstate = IDLE;
-    stateChanged = false;
-}
+char Key::get_char() const { return kchar; }
+KeyState Key::get_state() const { return kstate; }
 
-void Key::key_update(char userKeyChar, KeyState userState, boolean userStatus) {
-    kchar = userKeyChar;
-    kstate = userState;
-    stateChanged = userStatus;
+void Key::update_state(boolean pressed) {
+    switch (kstate) {
+        case IDLE:
+        case RELEASED:
+            kstate = pressed ? PRESSED : IDLE;
+            break;
+        case HOLD:
+        case PRESSED:
+            kstate = pressed ? HOLD : RELEASED;
+            break;
+    }
 }

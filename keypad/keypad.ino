@@ -1,17 +1,17 @@
 #include <Arduino.h>
 
+#include "src/key.h"
+
 #define ROWS 4
 #define COLS 4
-#define KEYS (ROWS*COLS)
-#define SIZE ((KEYS + 7) / 8)
+#define KEYS (ROWS * COLS)
 
 #define ROW_START_PIN 11  // decreasing
 #define COL_START_PIN 7   // decreasing
 
-byte bitmap[SIZE] = {};
-
-const char keypad[KEYS] = {'1', '2', '3', 'A', '4', '5', '6', 'B',
-                                  '7', '8', '9', 'C', '*', '0', '#', 'D'};
+Key keys[KEYS] = {Key('1'), Key('2'), Key('3'), Key('A'), Key('4'), Key('5'),
+                  Key('6'), Key('B'), Key('7'), Key('8'), Key('9'), Key('C'),
+                  Key('*'), Key('0'), Key('#'), Key('D')};
 
 void setup() {
     Serial.begin(9600);
@@ -28,8 +28,8 @@ void setup() {
 void loop() {
     getKeys();
     for (byte idx = 0; idx < KEYS; idx++) {
-        if (bitRead(bitmap[idx / 8], idx % 8)) {
-            Serial.println(keypad[idx]);
+        if (keys[idx].get_state() == PRESSED) {
+            Serial.println(keys[idx].get_char());
         }
     }
 }
@@ -39,9 +39,8 @@ void getKeys() {
         pinMode(COL_START_PIN - c, OUTPUT);
         byte idx = c;
         for (byte r = 0; r < ROWS; r++, idx += COLS) {
-            bitWrite(bitmap[idx / 8], idx % 8,
-                     digitalRead(ROW_START_PIN - r) == LOW);
+            keys[idx].update_state(digitalRead(ROW_START_PIN - r) == LOW);
         }
-        pinMode(COL_START_PIN - c, INPUT); // resets to LOW
+        pinMode(COL_START_PIN - c, INPUT);  // resets to LOW
     }
 }
